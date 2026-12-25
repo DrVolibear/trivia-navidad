@@ -2,8 +2,8 @@
 
 Juego de preguntas para la familia, estilo concurso: una pantalla grande y cada quien responde desde su teléfono, aunque no estén en la misma red.
 
-- **Pantalla grande (compu o tele):** <https://drvolibear.github.io/trivia-navidad/pantalla.html>
-- **Teléfonos:** escanean el código QR o entran a <https://drvolibear.github.io/trivia-navidad/> y escriben el código de la sala.
+- **Compu o tele:** abran <https://drvolibear.github.io/trivia-navidad/> y sale el menú con el código QR.
+- **Teléfonos:** escanean el QR, o entran al mismo enlace y escriben el código de la sala.
 - **Otra casa:** abran la pantalla con el código al final (`pantalla.html#CODIGO`) para ver lo mismo.
 
 La partida corre en la pantalla grande: si se cierra esa pestaña, se termina el juego.
