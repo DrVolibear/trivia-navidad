@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Trivia de Navidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#0b2f33;--noche2:#124a4b;--crema:#fff4dc;--rojo:#d6342c;--azul:#1f6fb8;--oro:#f2a91d;--verde:#2f8f4e;--tinta:#10282a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--noche);color:var(--crema);font:800 18px/1.35 Nunito,system-ui,sans-serif;touch-action:manipulation}
+main{min-height:100dvh;display:flex;flex-direction:column;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
+h1,h2,.gordo{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:44px}h2{font-size:36px}
+.centro{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px}
+input{width:100%;font:inherit;font-size:24px;text-align:center;padding:14px;border:0;border-radius:14px;background:var(--crema);color:var(--tinta)}
+.avatares{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%}
+.avatares button{font-size:28px;padding:8px 0;border:3px solid transparent;border-radius:14px;background:var(--noche2)}
+.avatares button[aria-pressed=true]{border-color:var(--oro);background:#1d6463}
+.ir{width:100%;border:0;border-radius:14px;padding:16px;font:400 26px "Lilita One",sans-serif;background:var(--rojo);color:#fff}
+button:focus-visible,input:focus-visible{outline:4px solid var(--oro);outline-offset:2px}
+.error{color:#ffc9a8;min-height:1.4em;margin:0}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.ops{flex:1;display:grid;gap:10px;margin-top:12px;grid-auto-rows:1fr}
+.ops button{border:0;border-radius:16px;color:#fff;font:800 21px/1.15 Nunito,sans-serif;display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left;min-height:72px}
+.ops span{font-size:32px}
+.o0{background:var(--rojo)}.o1{background:var(--azul)}.o2{background:var(--oro);color:var(--tinta)!important}.o3{background:var(--verde)}
+.ops.lista button{opacity:.3}.ops.lista button.mia{opacity:1;outline:5px solid var(--crema)}
+.cara{font-size:92px;line-height:1}
+.reac{display:flex;gap:8px;justify-content:center;padding-top:12px}
+.reac button{font-size:28px;width:50px;height:50px;border:0;border-radius:50%;background:var(--noche2)}
+.reac button:active{transform:scale(1.25)}
+.bien{background:#1f7a43}.mal{background:#8c2430}
+.pj{--t:1.9em;display:inline-grid;place-items:center;position:relative;width:var(--t);height:var(--t);border-radius:50%;flex:none;line-height:1;vertical-align:middle}
+.pj>i{font-style:normal;font-size:calc(var(--t)*.62)}.pj>b{position:absolute;font-weight:400;font-size:calc(var(--t)*.42);left:50%;top:0;transform:translate(-50%,-38%)}.pj>b.ojos{top:46%;transform:translate(-50%,-50%);font-size:calc(var(--t)*.44)}
+.pest{display:flex;gap:8px;width:100%}.pest button{flex:1;border:0;border-radius:12px;padding:10px 4px;font:800 16px Nunito,sans-serif;background:var(--noche2);color:var(--crema)}.pest button[aria-pressed=true]{background:var(--crema);color:var(--tinta)}
+.avatares .pj{--t:34px}.avatares button{min-height:52px;color:var(--crema);line-height:1}
+.equipos{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.equipos button{border:0;border-radius:16px;padding:16px 8px;color:#fff;font:400 22px "Lilita One",sans-serif;background:var(--azul);opacity:.45}.equipos button:last-child{background:var(--verde)}.equipos button[aria-pressed=true]{opacity:1;outline:4px solid var(--crema)}
+.sec{border:0;border-radius:14px;padding:12px 22px;font:800 18px Nunito,sans-serif;background:var(--noche2);color:var(--crema)}
+.vale{background:var(--oro);color:var(--tinta);border-radius:99px;padding:6px 20px;font:400 22px "Lilita One",sans-serif}
+p{margin:0}a{color:var(--crema)}a.sec{text-decoration:none;display:inline-block}.otra{font-size:15px;font-weight:600}#cod{text-transform:uppercase;letter-spacing:.2em}#cod::placeholder{letter-spacing:0;text-transform:none}
+#red{position:fixed;left:12px;right:12px;bottom:84px;z-index:5;background:var(--oro);color:var(--tinta);border-radius:14px;padding:10px 16px;text-align:center}
+</style></head><body><main id="m">
+<section id="sala" class="centro" hidden>
+  <h1>Trivia de Navidad</h1><p>Escribí el código que sale en la pantalla grande.</p>
+  <input id="cod" maxlength="6" placeholder="Código" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de la sala"><p class="error" id="errc" role="alert"></p>
+  <button class="ir" id="irc">Buscar la sala</button>
+  <p style="margin-top:24px">¿Vas a poner el juego en la tele o la compu?</p><a class="sec" href="pantalla.html">Abrir la pantalla grande</a>
+</section>
+<section id="entrar" class="centro" hidden>
+  <h1 id="tit">Trivia de Navidad</h1><div id="muestra"></div>
+  <input id="nombre" maxlength="14" placeholder="Tu nombre" autocomplete="off" aria-label="Tu nombre">
+  <div class="pest" id="pest"></div><div class="avatares" id="avs"></div><p class="error" id="err" role="alert"></p>
+  <button class="ir" id="ir">Entrar a jugar</button><p class="otra">¿Están en otra casa? <a id="esp" target="_blank">Abran la pantalla también ahí</a></p>
+</section>
+<section id="juego" style="flex:1;display:flex;flex-direction:column" hidden>
+  <div class="barra"><span id="quien" style="display:flex;align-items:center;gap:10px"></span><span id="pts"></span></div>
+  <div id="cuerpo" style="flex:1;display:flex;flex-direction:column"></div>
+  <div class="reac" id="reac"></div>
+</section></main><div id="red" role="status" hidden>Se perdió la conexión con la pantalla grande. Reconectando...</div>
+<script src="red.js?v=1"></script>
+<script>
+const $=s=>document.querySelector(s), SIM=['⭐','🎁','🔔','🎄'];
+const AV=['🎅','🤶','🦌','⛄','🧝','🐧','🦥','🦖','🦄','🐸','🐙','👽','🤖','👻','🐵','🐔','🥷','🧙','🐱','🐶','🐼','🦊','👸','🤴'];
+const GO=['','👑','🎩','🧢','🎓','👒','⛑️','🎀','🕶️','👓','🌸','⭐'];
+const COL=['#d6342c','#1f6fb8','#f2a91d','#2f8f4e','#8e4fc0','#e8679b','#17a2a2','#fff4dc'];
+function pj(p,t){const s=document.createElement('span'),i=document.createElement('i');s.className='pj';s.style.background=COL[p.color]||COL[0];if(t)s.style.setProperty('--t',t);i.textContent=p.avatar;s.append(i);if(p.gorro){const b=document.createElement('b');b.textContent=p.gorro;if('🕶️👓🥽'.includes(p.gorro))b.className='ojos';s.append(b)}return s}
+
+let sala=Red.limpiar(location.hash.slice(1)),red=null,id=/^[a-f0-9]{24}$/.test(localStorage.idTrivia||'')?localStorage.idTrivia:(localStorage.idTrivia=Red.azar(12)), av=localStorage.avTrivia||AV[Math.floor(Math.random()*AV.length)], go=localStorage.goTrivia||'', co=+(localStorage.coTrivia??Math.floor(Math.random()*8)), pes='Personaje', dentro=false, ult='', ctx;
+$('#nombre').value=localStorage.nomTrivia||'';
+function armar(){$('#muestra').replaceChildren(pj({avatar:av,gorro:go,color:co},'112px'));
+  $('#pest').replaceChildren(...['Personaje','Gorro','Color'].map(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',n===pes);b.onclick=()=>{pes=n;armar()};return b}));
+  const L=pes==='Personaje'?AV:pes==='Gorro'?GO:COL.map((_,i)=>i),act=pes==='Personaje'?av:pes==='Gorro'?go:co;
+  $('#avs').replaceChildren(...L.map((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',x===act);b.setAttribute('aria-label',pes+' '+(pes==='Color'?i+1:x||'ninguno'));if(pes==='Color')b.style.background=COL[i];else b.textContent=x||'✖️';b.onclick=()=>{if(pes==='Personaje')av=x;else if(pes==='Gorro')go=x;else co=x;armar()};return b}));
+  $('#tit').textContent=dentro?'Tu personaje':'Trivia de Navidad';$('#ir').textContent=dentro?'Guardar':'Entrar a jugar'}
+armar();
+['😂','🎅','🔥','😱','💩','❤️'].forEach(e=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label','Mandar '+e);b.onclick=()=>post('reaccion',{id,e});$('#reac').append(b)});
+const post=(r,d)=>red?red.pedir(r,d):Promise.reject(new Error('sin sala'));
+const azar=l=>l[Math.floor(Math.random()*l.length)];
+function nota(f,t,d=.15){try{ctx=ctx||new (window.AudioContext||webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+d)}catch{}}
+async function entrar(){
+  const nombre=$('#nombre').value.trim(); if(!nombre){$('#err').textContent='Escribí tu nombre para entrar.';return}
+  $('#err').textContent='';$('#ir').disabled=true;try{const r=await post('entrar',{id,nombre,avatar:av,gorro:go,color:co}); if(!r.ok){$('#err').textContent=r.d.error;return}
+    localStorage.nomTrivia=nombre;localStorage.avTrivia=av;localStorage.goTrivia=go;localStorage.coTrivia=co;nota(660,0);nota(880,.12);conectar()}
+  catch{$('#err').textContent='La pantalla grande no contesta. Revisá que esté abierta y que tengás internet.'}finally{$('#ir').disabled=false}
+}
+$('#ir').onclick=entrar;$('#nombre').onkeydown=e=>{if(e.key==='Enter')entrar()};
+function conectar(){dentro=true;ult='';$('#entrar').hidden=true;$('#juego').hidden=false;red.latir('jugador')}
+function salir(){if(!dentro)return;dentro=false;armar();red.parar();$('#red').hidden=true;ult='';document.body.className='';$('#juego').hidden=true;$('#entrar').hidden=false}
+addEventListener('pagehide',()=>red&&dentro&&red.adios());
+function centro(...h){const d=document.createElement('div');d.className='centro';h.forEach(h=>{if(!Array.isArray(h)){h&&d.append(h);return}const [t,c,x]=h,e=document.createElement(t);e.className=c;e.textContent=x;d.append(e)});$('#cuerpo').replaceChildren(d)}
+let tPodio;
+const bot=(x,c,f)=>{const b=document.createElement('button');b.textContent=x;b.className=c;b.onclick=f;return b};
+function equipos(v){if(!v.equipos)return null;const d=document.createElement('div');d.className='equipos';v.equipos.forEach(e=>{const b=bot(e.nombre,'',()=>post('equipo',{id,equipo:e.k}));b.setAttribute('aria-pressed',e.k===v.equipo);d.append(b)});return d}
+function pintar(v){
+  if(v.fase!=='sala'&&!$('#entrar').hidden&&dentro){$('#entrar').hidden=true;$('#juego').hidden=false}
+  $('#quien').replaceChildren(pj(v,'38px'),v.nombre);$('#pts').textContent=v.fase==='sala'?'':v.puntos+' pts';
+  $('#reac').hidden=v.fase==='abierta';
+  const clave=[v.fase,v.i,v.elegida,v.fase==='sala'?JSON.stringify([v.nombre,v.avatar,v.gorro,v.color,v.equipo,v.equipos&&v.equipos.map(e=>e.nombre)]):'',v.reto?v.reto.texto:''].join();if(clave===ult)return;ult=clave;clearTimeout(tPodio);
+  document.body.className='';
+  if(v.fase==='sala')centro(pj(v,'120px'),['h2','','¡Ya estás adentro!'],v.equipos?['p','','Escogé tu equipo:']:['p','','Buscá tu nombre en la pantalla grande. Mientras tanto, mandá reacciones.'],equipos(v),bot('Cambiar personaje','sec',()=>{armar();$('#err').textContent='';$('#juego').hidden=true;$('#entrar').hidden=false}));
+  else if(v.fase==='previa')centro(['div','cara',v.doble?'🤑':'👀'],v.doble?['div','vale','¡Vale doble!']:null,['h2','','Pregunta '+(v.i+1)+' de '+v.total],['p','','Mirá la pantalla grande.']);
+  else if(v.fase==='abierta'){
+    const h=document.createElement('p');h.textContent=v.q;h.style.marginTop='12px';const c=document.createElement('div');c.className='ops'+(v.elegida!==null?' lista':'');
+    v.ops.forEach((t,k)=>{const b=document.createElement('button');b.className='o'+k+(v.elegida===k?' mia':'');const s=document.createElement('span');s.textContent=SIM[k];b.append(s,t);b.disabled=v.elegida!==null;b.onclick=()=>{c.classList.add('lista');b.classList.add('mia');c.querySelectorAll('button').forEach(x=>x.disabled=true);navigator.vibrate&&navigator.vibrate(40);nota(520,0,.1);post('responder',{id,op:k,i:v.i})};c.append(b)});
+    $('#cuerpo').replaceChildren(h,c);
+  }else if(v.fase==='resultado'){
+    if(v.bien){document.body.className='bien';navigator.vibrate&&navigator.vibrate([60,40,60]);[523,659,784].forEach((f,k)=>nota(f,k*.1));
+      centro(['div','cara',azar(['🎉','🤩','😎','🥳'])],['h2','',azar(['¡Pura vida!','¡Qué tuanis!','¡A cachete!','¡Sos un crack!'])],['p','gordo','+'+v.gano+' puntos'],['p','',(v.racha>1?'🔥 '+v.racha+' seguidas. ':'')+'Vas en el puesto '+v.lugar+' de '+v.de+'.'])}
+    else{document.body.className='mal';navigator.vibrate&&navigator.vibrate(300);[300,250,200].forEach((f,k)=>nota(f,k*.18,.25));
+      centro(['div','cara',v.respondio?azar(['🤡','🫠','🙈','💀']):'🐌'],['h2','',v.respondio?azar(['¡Qué torta!','Diay, no...','Casi, casi','Santa vio eso']):'¡Se acabó el tiempo!'],['p','','Era: '+v.correcta],['p','','Vas en el puesto '+v.lugar+' de '+v.de+'.'])}
+  }else if(v.fase==='reto'){if(v.reto.yo){navigator.vibrate&&navigator.vibrate([200,80,200]);nota(392,0);nota(784,.15,.3)}
+    centro(['div','cara',v.reto.yo?'🫵':'🍿'],['h2','',v.reto.yo?'¡Te toca un reto!':'Reto para '+v.reto.nombre],['p','',v.reto.texto],['p','',v.reto.yo?'Si lo hacés, ganás 500 puntos.':'Echale porras con las reacciones.'])}
+  else if(v.fase==='ranking')centro(v.lugar===1?['div','cara','👑']:pj(v,'110px'),['h2','','Puesto '+v.lugar+' de '+v.de],['p','',v.lugar===1?'¡Cuidado, que te vienen pisando los talones!':'¡Todavía se puede remontar!']);
+  else if(v.fase==='podio'){centro(['div','cara','🥁'],['h2','','¿Quién ganó?'],['p','','Mirá la pantalla grande...']);$('#pts').textContent='';tPodio=setTimeout(()=>fin(v),7600)}
+  else if(v.fase==='final')fin(v)
+}
+function fin(v){const eq=v.equipos&&[...v.equipos].sort((a,b)=>b.puntos-a.puntos),emp=eq&&eq[0].puntos===eq[1].puntos;$('#pts').textContent=v.puntos+' pts';if(v.lugar===1){document.body.className='bien';[523,659,784,1047].forEach((f,k)=>nota(f,k*.12,.3));navigator.vibrate&&navigator.vibrate([80,40,80,40,200])}
+  centro(['div','cara',['🥇','🥈','🥉'][v.lugar-1]||'🫔'],pj(v,'96px'),['h2','',v.lugar===1?'¡Ganaste!':'Puesto '+v.lugar+' de '+v.de],['p','gordo',v.puntos+' puntos'],['p','',v.aciertos+' de '+v.total+' buenas'],eq?['p','',emp?'¡Los equipos empataron!':'Ganó el equipo '+eq[0].nombre+'.']:null,['p','',v.lugar===1?'Te ganaste el tamal más grande.':v.lugar<=3?'¡Al podio!':'Te toca lavar los platos.']);
+}
+async function buscar(){
+  sala=Red.limpiar($('#cod').value||sala);if(sala.length!==6){$('#errc').textContent='El código tiene 6 letras o números.';return}
+  if(location.hash==='#'+sala)return location.reload();
+  location.hash=sala; // al cambiar el código se recarga y entra a esa sala
+}
+$('#irc').onclick=buscar;$('#cod').onkeydown=e=>{if(e.key==='Enter')buscar()};
+addEventListener('hashchange',()=>location.reload());
+(async()=>{
+  if(sala.length!==6){$('#sala').hidden=false;return}
+  $('#esp').href='pantalla.html#'+sala;
+  red=await Red.unirse({codigo:sala,id,alEstado:v=>dentro&&pintar(v),alFuera:salir,alVivo:x=>{$('#red').hidden=x||!dentro}});
+  try{if((await post('existe',{})).d.si)return conectar();$('#entrar').hidden=false}
+  catch{$('#sala').hidden=false;$('#cod').value=sala;$('#errc').textContent='No encuentro esa sala. Revisá el código y que la pantalla grande siga abierta.'}
+})();
+</script></body></html>
