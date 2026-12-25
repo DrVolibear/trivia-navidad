@@ -2,10 +2,12 @@
 (() => {
   let BANCO = null, codigo = '', base = '';
   const banco = () => BANCO;
+  // Sin videos no salen las preguntas que dependen de YouTube; las que solo lo usan de adorno muestran sus emojis.
+  const usables = q => conf.videos ? q.preguntas : q.preguntas.filter(p => !(p.m && p.m.cancion));
   const mezclar = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 
 const RONDA = 12, MEZCLA = 15; // preguntas por partida: rápidas, para ir variando de tema
-const conf = { equipos: false, sorpresas: true, nombres: ['Los de antes', 'Los de ahora'] };
+const conf = { equipos: false, sorpresas: true, videos: true, nombres: ['Los de antes', 'Los de ahora'] };
 const salidas = new Set(); // preguntas ya usadas hoy: si repiten tema, salen nuevas
 let mazo = []; // retos barajados: no se repiten hasta que salgan todos
 const jugadores = new Map(); // id -> {id, nombre, avatar, gorro, color, equipo, puntos, racha, aciertos, con}
@@ -25,7 +27,7 @@ function vistaPantalla() {
   const conteo = p ? p.ops.map((_, k) => [...j.resp.values()].filter(r => r.op === k).length) : [];
   return {
     fase: j.fase, url: base + '#' + codigo, codigo, quiz: j.quiz, i: j.i, total: j.preguntas.length,
-    quizzes: j.fase === 'sala' ? banco().quizzes.map(q => ({ id: q.id, nombre: q.nombre, emoji: q.emoji, n: Math.min(RONDA, q.preguntas.length), banco: q.preguntas.length })) : undefined,
+    quizzes: j.fase === 'sala' ? banco().quizzes.map(q => ({ id: q.id, nombre: q.nombre, emoji: q.emoji, n: Math.min(RONDA, usables(q).length), banco: usables(q).length })) : undefined,
     conf, equipos: conf.equipos ? equipos() : undefined, reto: j.reto && { ...j.reto, para: personaje(j.reto.pl), pl: undefined },
     jugadores: ranking().map(({ id, ...r }) => r),
     pregunta: p && { q: p.q, m: p.m, ops: p.ops, doble: p.doble, r: fin ? p.r : undefined, v: fin ? p.v : undefined, ok: fin ? p.ok : undefined },
@@ -51,14 +53,24 @@ function avisar() {
   guardar();
 }
 
-function empezar(id, cuantas) {
+function empezar(id, cuantas, temas) {
   const b = banco();
-  const prep = p => { const o = mezclar(p.a.map((t, k) => ({ t, ok: k === 0 }))); return { q: p.q, r: p.r, t: p.t || (p.m && p.m.cancion ? 25 : 20), v: p.v, ops: o.map(x => x.t), ok: o.findIndex(x => x.ok), m: medio(p.m, b.fotos) }; };
+  const prep = p => { const o = mezclar(p.a.map((t, k) => ({ t, ok: k === 0 }))); return { q: p.q, r: p.r, t: p.t || (p.m && (p.m.cancion || p.m.audio) ? 25 : 20), v: medio(p.v, b.fotos), ops: o.map(x => x.t), ok: o.findIndex(x => x.ok), m: medio(p.m, b.fotos) }; };
   let lista, quiz; const clave = p => p.q + p.a[0];
   // Primero preguntas con respuestas distintas, para que no salga dos veces lo mismo en una partida.
   const elegir = (l, n) => { l = mezclar(l).sort((x, y) => salidas.has(clave(x)) - salidas.has(clave(y))); const ya = new Set(), a = [], z = []; for (const p of l) (ya.has(p.a[0]) ? z : (ya.add(p.a[0]), a)).push(p); const e = [...a, ...z].slice(0, n); if (l.every(p => salidas.has(clave(p)) || e.includes(p))) l.forEach(p => salidas.delete(clave(p))); e.forEach(p => salidas.add(clave(p))); return mezclar(e); };
-  if (id === 'mezcla') { quiz = { nombre: 'Mega mezcla', emoji: '🎁' }; lista = elegir(b.quizzes.flatMap(q => mezclar(q.preguntas).slice(0, 6)), MEZCLA); }
-  else { const q = b.quizzes.find(q => q.id === id); if (!q) return; quiz = { nombre: q.nombre, emoji: q.emoji }; lista = elegir(q.preguntas, RONDA); }
+  // Mega mezcla: una pregunta de cada tema por turno, para que todos los temas escogidos salgan parejo.
+  const repartir = (qs, n) => {
+    const g = mezclar(qs).map(q => mezclar(usables(q)).sort((x, y) => salidas.has(clave(x)) - salidas.has(clave(y)))), ya = new Set(), e = [];
+    while (e.length < n && g.some(l => l.length)) for (const l of g) { if (e.length >= n || !l.length) continue; const p = l.splice(Math.max(0, l.findIndex(p => !ya.has(p.a[0]))), 1)[0]; ya.add(p.a[0]); e.push(p); }
+    e.forEach(p => salidas.add(clave(p))); qs.forEach(q => { const l = usables(q); if (l.every(p => salidas.has(clave(p)))) l.forEach(p => salidas.delete(clave(p))); });
+    return mezclar(e);
+  };
+  if (id === 'mezcla') {
+    const qs = Array.isArray(temas) && temas.length ? b.quizzes.filter(q => temas.includes(q.id)) : b.quizzes; if (!qs.length) return;
+    quiz = { nombre: 'Mega mezcla', emoji: '🎁' }; lista = repartir(qs, Math.min(50, cuantas > 0 ? cuantas : MEZCLA));
+  }
+  else { const q = b.quizzes.find(q => q.id === id); if (!q) return; quiz = { nombre: q.nombre, emoji: q.emoji }; lista = elegir(usables(q), RONDA); }
   if (cuantas > 0) lista = lista.slice(0, cuantas);
   jugadores.forEach(p => { p.puntos = 0; p.racha = 0; p.gano = 0; p.aciertos = 0; });
   j = { ...nuevo(), quiz, preguntas: lista.map(prep) };
@@ -69,7 +81,7 @@ function empezar(id, cuantas) {
   }
   siguiente();
 }
-const medio = (m, fotos) => m && m.foto ? { img: fotos[m.foto] } : m;
+const medio = (m, fotos) => !m || !m.foto ? m : m.audio ? { ...m, arte: fotos[m.foto] } : { img: fotos[m.foto] };
 function sacarReto() { if (!mazo.length) mazo = mezclar(banco().retos || []); return mazo.pop(); }
 function siguiente() {
   clearTimeout(reloj);
@@ -132,16 +144,17 @@ function atender(ruta, d, id) {
 function control(accion, d = {}) {
         d = { accion, ...d };
         const a = d.accion;
-        if (a === 'empezar' && j.fase === 'sala') empezar(d.quiz, Number(d.cuantas) || 0);
+        if (a === 'empezar' && j.fase === 'sala') empezar(d.quiz, Number(d.cuantas) || 0, d.temas);
         else if (a === 'abrir') abrir();
         else if (a === 'cerrar') cerrar();
+        else if (a === 'saltar' && j.fase === 'previa') siguiente(); // el clip no cargó
         else if (a === 'ranking' && j.fase === 'resultado') { j.fase = 'ranking'; avisar(); }
         else if (a === 'siguiente' && ['resultado', 'ranking'].includes(j.fase)) siguiente();
         else if (a === 'reto' && j.fase === 'reto') { if (d.cumplio) j.reto.pl.puntos += j.reto.vale; siguiente(); }
         else if (a === 'otroReto' && j.fase === 'reto') { j.reto.texto = sacarReto(); avisar(); }
         else if (a === 'final' && j.fase === 'podio') { j.fase = 'final'; avisar(); }
         else if (a === 'conf' && j.fase === 'sala') {
-          for (const k of ['equipos', 'sorpresas']) if (typeof d[k] === 'boolean') conf[k] = d[k];
+          for (const k of ['equipos', 'sorpresas', 'videos']) if (typeof d[k] === 'boolean') conf[k] = d[k];
           if (Array.isArray(d.nombres)) conf.nombres = [0, 1].map(k => String(d.nombres[k] || '').trim().slice(0, 16) || conf.nombres[k]);
           avisar();
         }
@@ -187,7 +200,7 @@ setInterval(() => { let c = false; for (const g of [jugadores, espejos]) g.forEa
 window.Juego = {
   control,
   async iniciar({ alPintar, alReaccion, alCambio }) {
-    BANCO = await (await fetch('preguntas.json')).json(); base = new URL('./', location.href.split('#')[0]).href;
+    BANCO = await (await fetch('preguntas.json?v=2')).json(); base = new URL('./', location.href.split('#')[0]).href;
     pinta = alPintar; reacciona = alReaccion; recuperar(); if (!codigo) codigo = Red.nuevoCodigo(); avisar();
     red = await Red.abrir({ codigo, soy: 'a', alMensaje: llega, alCambio });
   }
